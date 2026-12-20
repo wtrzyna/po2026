@@ -1,6 +1,9 @@
 package agh.po.symulator;
 
-public class Samochod {
+import java.util.ArrayList;
+import java.util.List;
+
+public class Samochod extends Thread {
     private boolean stanWlaczenia;
     private String nrRejestracyjny;
     private String model;
@@ -10,6 +13,9 @@ public class Samochod {
     private SkrzyniaBiegow skrzyniaBiegow;
     private Pozycja aktualnaPozycja;
 
+    private final List<SamochodListener> listeners = new ArrayList<>();
+    private volatile Pozycja cel;
+
     public Samochod(String nrRejestracyjny, String model, double predkoscMax, Silnik silnik, SkrzyniaBiegow skrzyniaBiegow, Pozycja aktualnaPozycja) {
         this.nrRejestracyjny = nrRejestracyjny;
         this.model = model;
@@ -18,16 +24,89 @@ public class Samochod {
         this.skrzyniaBiegow = skrzyniaBiegow;
         this.aktualnaPozycja = aktualnaPozycja;
         this.stanWlaczenia = false;
+
+        setDaemon(true);
+        start();
+    }
+
+    public void addListener(SamochodListener l) {
+        listeners.add(l);
+    }
+
+    public void removeListener(SamochodListener l) {
+        listeners.remove(l);
+    }
+
+    private void notifyListeners() {
+        for (SamochodListener l : listeners) {
+            l.update();
+        }
     }
 
     public void wlacz () {
         stanWlaczenia = true;
         silnik.uruchom();
+        notifyListeners();
     }
 
     public void wylacz () {
         stanWlaczenia = false;
         silnik.zatrzymaj();
+        notifyListeners();
+    }
+
+    public void zwiekszBieg() throws Exception {
+        skrzyniaBiegow.zwiekszBieg();
+        notifyListeners();
+    }
+
+    public void zmniejszBieg() throws Exception {
+        skrzyniaBiegow.zmniejszBieg();
+        notifyListeners();
+    }
+
+    public void zwiekszObroty(int wartosc) {
+        silnik.zwiekszObroty(wartosc);
+        notifyListeners();
+    }
+
+    public void zmniejszObroty(int wartosc) {
+        silnik.zmniejszObroty(wartosc);
+        notifyListeners();
+    }
+
+    public void wcisnijSprzeglo() {
+        skrzyniaBiegow.getSprzeglo().wcisnij();
+        notifyListeners();
+    }
+
+    public void zwolnijSprzeglo() {
+        skrzyniaBiegow.getSprzeglo().zwolnij();
+        notifyListeners();
+    }
+
+    public void jedzDo(Pozycja nowyCel) {
+        this.cel = nowyCel;
+    }
+
+    @Override
+    public void run() {
+        double dt = 0.1;
+        while (true) {
+            Pozycja docelowa = cel;
+            if (docelowa != null && !aktualnaPozycja.rowna(docelowa)) {
+                double v = getAktPredkosc();
+                if (v > 0) {
+                    aktualnaPozycja.przemiesc(dt, v, docelowa);
+                    notifyListeners();
+                }
+            }
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                return;
+            }
+        }
     }
 
     public double getWaga () {

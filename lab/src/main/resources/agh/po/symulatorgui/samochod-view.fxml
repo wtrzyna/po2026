@@ -145,7 +145,7 @@
             <HBox spacing="8" alignment="CENTER_LEFT">
                 <Label text="Samochód:"/>
                 <ComboBox fx:id="carComboBox" prefWidth="200"/>
-                <Button fx:id="dodajSamochodButton" text="Dodaj nowy"/>
+                <Button fx:id="dodajSamochodButton" text="Dodaj nowy" onAction="#onDodajSamochodButton"/>
                 <Button fx:id="usunSamochodButton" text="Usuń" onAction="#onUsunSamochodButton"/>
                 <Button fx:id="jedzDoCeluButton" text="Jedź do celu" onAction="#onJedzDoCeluButton"/>
             </HBox>
@@ -156,8 +156,8 @@
                   style="-fx-background-color: lightgreen;">
                 <ImageView fx:id="carImageView"
                            fitWidth="64"
-                           layoutX="40"
-                           layoutY="40"
+                           layoutX="0"
+                           layoutY="0"
                            preserveRatio="true"
                            scaleX="-1">
                     <image>
