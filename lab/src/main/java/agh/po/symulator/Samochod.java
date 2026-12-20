@@ -13,11 +13,11 @@ public class Samochod {
     public Samochod(String nrRejestracyjny, String model, double predkoscMax, Silnik silnik, SkrzyniaBiegow skrzyniaBiegow, Pozycja aktualnaPozycja) {
         this.nrRejestracyjny = nrRejestracyjny;
         this.model = model;
-        this. predkoscMax = predkoscMax;
+        this.predkoscMax = predkoscMax;
         this.silnik = silnik;
         this.skrzyniaBiegow = skrzyniaBiegow;
         this.aktualnaPozycja = aktualnaPozycja;
-        stanWlaczenia = false;
+        this.stanWlaczenia = false;
     }
 
     public void wlacz () {
@@ -34,18 +34,40 @@ public class Samochod {
         return silnik.getWaga() + skrzyniaBiegow.getWaga();
     }
 
-    /*public void jedzDo (Pozycja cel) {
-        double dt = 0.1;
-        while (aktualnaPozycja.getX() != cel.getX() || aktualnaPozycja.getY() != cel.getY()) {
-            double v = getAktPredkosc();
-            if (v <= 0) {
-                break;
-            }
-            aktualnaPozycja.przemiesc(dt, v, cel);
+    public double getAktPredkosc() {
+        if (!stanWlaczenia || skrzyniaBiegow.getAktualnyBieg() == 0 || skrzyniaBiegow.getSprzeglo().isStanSprzegla()) {
+            return 0.0;
         }
-    }*/
+        double predkosc = silnik.getObroty() * Math.abs(skrzyniaBiegow.getAktualnyBieg()) * 0.01;
+        return Math.min(predkoscMax, predkosc);
+    }
+
+    public boolean isStanWlaczenia() {
+        return stanWlaczenia;
+    }
+
+    public String getNrRejestracyjny() {
+        return nrRejestracyjny;
+    }
+
+    public String getModel() {
+        return model;
+    }
+
+    public Silnik getSilnik() {
+        return silnik;
+    }
+
+    public SkrzyniaBiegow getSkrzyniaBiegow() {
+        return skrzyniaBiegow;
+    }
 
     public Pozycja getAktPozycja() {
         return aktualnaPozycja;
+    }
+
+    @Override
+    public String toString() {
+        return model + " (" + nrRejestracyjny + ")";
     }
 }

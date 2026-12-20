@@ -1,6 +1,6 @@
 package agh.po.symulator;
 
-public class SkrzyniaBiegow extends Komponent{
+public class SkrzyniaBiegow extends Komponent {
     private int aktualnyBieg;
     private int iloscBiegow;
     private int aktualnePrzelozenie;
@@ -9,19 +9,25 @@ public class SkrzyniaBiegow extends Komponent{
     public SkrzyniaBiegow (String nazwa, double cena, double waga, String producent, String model, int aktualnyBieg, int iloscBiegow, int aktualnePrzelozenie, Sprzeglo sprzeglo) {
         super(nazwa, cena, waga, producent, model);
         this.iloscBiegow = iloscBiegow;
-        this.aktualnyBieg = 0;
-        this.aktualnePrzelozenie = 0;
+        this.aktualnyBieg = aktualnyBieg;
+        this.aktualnePrzelozenie = aktualnePrzelozenie;
         this.sprzeglo = sprzeglo;
     }
 
-    public void zwiekszBieg () {
-        if (aktualnyBieg < iloscBiegow && sprzeglo.isStanSprzegla()) {
+    public void zwiekszBieg () throws Exception {
+        if (!sprzeglo.isStanSprzegla()) {
+            throw new Exception("Nie można zmienić biegu bez wciśniętego sprzęgła!");
+        }
+        if (aktualnyBieg < iloscBiegow) {
             aktualnyBieg ++;
         }
     }
 
-    public void zmniejszBieg () {
-        if (aktualnyBieg > -1 && sprzeglo.isStanSprzegla()) {
+    public void zmniejszBieg() throws Exception {
+        if (!sprzeglo.isStanSprzegla()) {
+            throw new Exception("Nie można zmienić biegu bez wciśniętego sprzęgła!");
+        }
+        if (aktualnyBieg > -1) {
             aktualnyBieg --;
         }
     }
@@ -32,6 +38,10 @@ public class SkrzyniaBiegow extends Komponent{
 
     public int getAktualnePrzelozenie () {
         return aktualnePrzelozenie;
+    }
+
+    public Sprzeglo getSprzeglo() {
+        return sprzeglo;
     }
 
     @Override

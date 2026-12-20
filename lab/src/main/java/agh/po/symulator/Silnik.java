@@ -7,7 +7,7 @@ public class Silnik extends Komponent{
     public Silnik (String nazwa, double cena, double waga, String producent, String model, int maxObroty) {
         super (nazwa, cena, waga, producent, model);
         this.maxObroty = maxObroty;
-        obroty = 0;
+        this.obroty = 0;
     }
 
     public void uruchom () {
@@ -36,5 +36,13 @@ public class Silnik extends Komponent{
         } else if (obroty > 0) {
             obroty = 800;
         }
+    }
+
+    public int getObroty() {
+        return obroty;
+    }
+
+    public int getMaxObroty() {
+        return maxObroty;
     }
 }
